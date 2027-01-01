@@ -15,7 +15,8 @@ fi
 [[ ! -L $HOME/.rcd && ! -L $dir ]] || exit 1
 mkdir -p "$dir" "$HOME/.rcd"
 chmod 700 "$HOME/.rcd"
-install -m 600 terminal.py "$dir/terminal.py"
+install -m 600 terminal.py updater.py "$dir/"
+pwd -P > "$dir/source"
 clang -O2 -shared -fPIC -Wall -Werror -DSOCKET_ROOT=\"/tmp/codex-daemon-$(id -u)\" \
     -DLOCAL_DIR=\"$HOME/.rcd\" paths.c -ldl -o "$dir/paths.so.new"
 mv "$dir/paths.so.new" "$dir/paths.so"
@@ -37,3 +38,5 @@ ln -sfn "$PREFIX/bin/codex-code-mode-host" "$pkg/termux/bin/codex-code-mode-host
 "$bin" features enable daemon_auto_start
 "$bin" features disable daemon_updates
 "$bin" --version
+
+git rev-parse HEAD > "$dir/revision"

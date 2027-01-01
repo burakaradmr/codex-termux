@@ -1,6 +1,21 @@
 #!/data/data/com.termux/files/usr/bin/sh
 # codex-termux-rc launcher
 dir=/data/data/com.termux/files/usr/libexec/codex-termux-rc
+if [ -t 0 ] && [ -t 1 ]; then
+    if [ "${1:-}" = termux-update ]; then
+        /data/data/com.termux/files/usr/bin/python -I "$dir/updater.py" --force
+        result=$?
+        [ "$result" = 10 ] && exit 0
+        exit "$result"
+    fi
+    if [ "$#" = 0 ] && [ "${CODEX_TERMUX_UPDATE:-1}" = 1 ]; then
+        /data/data/com.termux/files/usr/bin/python -I "$dir/updater.py"
+        case $? in
+            10) exec "$0" ;;
+            130) exit 130 ;;
+        esac
+    fi
+fi
 case ":${LD_PRELOAD:-}:" in
     *:"$dir/paths.so":*) ;;
     *) export LD_PRELOAD="$dir/paths.so${LD_PRELOAD:+:$LD_PRELOAD}" ;;

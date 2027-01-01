@@ -51,7 +51,17 @@ Kurulum betiği paket yollarını değiştirdiği için çalıştırmadan önce 
 
 ## Güncelleme
 
-**Codex’i açmak yeni sürümü otomatik kurmaz.** Codex CLI ile bu depodaki Termux araçları ayrı güncellenir. Birinin güncellenmesi diğerini güncellemez.
+Termux’ta doğrudan `codex` yazdığınızda başlatıcı **20 saatte bir** Termux paket listesini yeniler ve bu deponun GitHub’daki `main` dalını kontrol eder. Yeni sürüm varsa değişecek paketleri ve sürümlerini gösterir. **Yüklemek için onayınız gerekir.**
+
+| Seçim | Sonuç |
+| --- | --- |
+| **Enter** veya **1** | Listelenen güncellemeleri yükler ve Codex’i açar. |
+| **2** | Bu kontrolü atlar. Bir sonraki otomatik kontrolde yeniden sorar. |
+| **3** | Gösterilen paket sürümünü ve Git commit’ini ayrı ayrı atlar. Yeni sürüm çıkınca yeniden sorar. |
+
+Beklemeden kontrol etmek için Termux’ta `codex termux-update` çalıştırın. Bu komut atlanan sürümleri de gösterir ve işlem bitince terminale döner. Bir kez kontrol etmeden açmak için `CODEX_TERMUX_UPDATE=0 codex` kullanın. Betiklerde ve `codex exec` gibi alt komutlarda açılış menüsü çalışmaz.
+
+Kontrol için internet gerekir. Bağlantı kurulamazsa mevcut paket listesi kullanılır ve Codex açılmaya devam eder. Tercihler `~/.cache/codex-termux/state.json` dosyasında tutulur. GitHub güncellemesi için klonladığınız dizini koruyun. Araç güncellemesi onaylandığında temiz bir `main` dalında yalnızca ileri yönde güncelleme yapılır ve gösterilen commit’in `install.sh` betiği çalışır. Yerel değişiklikler varsa önce onları kaydedin. Sürüm değişiklikleri çalışan oturumlara hemen yansımayabilir.
 
 ### Codex CLI
 

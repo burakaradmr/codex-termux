@@ -20,5 +20,5 @@ if [[ $(readlink "$pkg/current") == termux && $(readlink "$pkg/termux/bin/codex"
         unlink "$pkg/termux/bin/codex-code-mode-host"
     fi
 fi
-rm -f "$dir/terminal.py" "$dir/launcher.backup" "$dir/paths.so" "$dir/codex-code-mode-host"
+rm -f "$dir/updater.py" "$dir/source" "$dir/revision" "$dir/terminal.py" "$dir/launcher.backup" "$dir/paths.so" "$dir/codex-code-mode-host"
 "$bin" --version
