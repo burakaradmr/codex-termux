@@ -1,0 +1,8 @@
+#!/data/data/com.termux/files/usr/bin/sh
+# codex-termux-rc launcher
+dir=/data/data/com.termux/files/usr/libexec/codex-termux-rc
+case ":${LD_PRELOAD:-}:" in
+    *:"$dir/paths.so":*) ;;
+    *) export LD_PRELOAD="$dir/paths.so${LD_PRELOAD:+:$LD_PRELOAD}" ;;
+esac
+exec "$dir/codex" "$@"
