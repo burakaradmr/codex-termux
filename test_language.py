@@ -7,7 +7,7 @@ import ct_language as lang
 class LanguageTests(unittest.TestCase):
     def test_android_locale(self):
         for locale, expected in [("tr-TR", "tr"), ("en-US", "en"), ("fr-FR", "en")]:
-            with self.subTest(locale=locale), patch.dict(os.environ, {"LANG": "en_US.UTF-8"}, clear=True), \
+            with self.subTest(locale=locale), patch.dict(os.environ, {"LANG": "en_US.UTF-8", "LC_ALL": "C.UTF-8"}, clear=True), \
                     patch.object(lang.subprocess, "check_output", return_value=locale):
                 self.assertEqual(lang.language(), expected)
 

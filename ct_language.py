@@ -4,7 +4,11 @@ import subprocess
 
 
 def language():
-    value = os.getenv("CODEX_TERMUX_LANG") or os.getenv("LC_ALL") or os.getenv("LC_MESSAGES")
+    value = os.getenv("CODEX_TERMUX_LANG")
+    for key in ("LC_ALL", "LC_MESSAGES"):
+        locale = os.getenv(key, "")
+        if not value and locale.split(".")[0].upper() not in ("", "C", "POSIX"):
+            value = locale
     if not value:
         try:
             value = subprocess.check_output(
