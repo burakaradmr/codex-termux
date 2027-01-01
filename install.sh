@@ -1,14 +1,9 @@
 #!/data/data/com.termux/files/usr/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
-lang=${CODEX_TERMUX_LANG:-}
-for locale in "${LC_ALL:-}" "${LC_MESSAGES:-}"; do
-    case "$locale" in C|C.*|POSIX|"") continue ;; esac
-    lang=${lang:-$locale}
-done
-lang=${lang:-$(/system/bin/getprop persist.sys.locale 2>/dev/null || true)}
+lang=${CODEX_TERMUX_LANG:-en}
 message() {
-    case "${lang:-${LANG:-en}}" in
+    case "${lang,,}" in
         tr|tr[-_.]*) echo "$2" ;;
         *) echo "$1" ;;
     esac

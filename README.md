@@ -129,14 +129,14 @@ Migrating from `codex-termux-rc`? Install the dependencies above, then run `git 
 
 ## Language
 
-The launcher, update menu and shortcut notices use Turkish on Turkish devices and English everywhere else. To override the language for one session, run either command.
+The installer, update menu and shortcut notices default to English on every device. To choose a language for one session, run either command.
 
 ```sh
 CODEX_TERMUX_LANG=en codex
 CODEX_TERMUX_LANG=tr codex
 ```
 
-For a persistent choice, add `export CODEX_TERMUX_LANG=en` or `export CODEX_TERMUX_LANG=tr` to your shell profile. Language detection checks `CODEX_TERMUX_LANG`, `LC_ALL`, `LC_MESSAGES`, the Android system locale and `LANG`, in that order. This setting leaves Codex’s native interface and response language unchanged.
+For Turkish by default, add `export CODEX_TERMUX_LANG=tr` to your shell profile. Remove that line and run `unset CODEX_TERMUX_LANG` to restore English. This setting leaves the native Codex interface and response language unchanged.
 
 <a id="help"></a>
 

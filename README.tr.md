@@ -134,14 +134,14 @@ bash install.sh
 
 ## Dil seçimi
 
-Başlatıcı, güncelleme menüsü ve kısayol bildirimleri Türkçe cihazlarda Türkçe, diğer dillerde İngilizce görünür. Dil önceliği sırasıyla `CODEX_TERMUX_LANG`, `LC_ALL`, `LC_MESSAGES`, Android sistem dili ve `LANG` şeklindedir. Bu ayar Codex’in kendi arayüzünü veya yanıt dilini değiştirmez.
+Kurulum mesajları, güncelleme menüsü ve kısayol bildirimleri tüm cihazlarda varsayılan olarak İngilizce görünür. Tek oturum için aşağıdaki komutlardan birini kullan.
 
 ```sh
 CODEX_TERMUX_LANG=en codex
 CODEX_TERMUX_LANG=tr codex
 ```
 
-Kalıcı seçim için `~/.bashrc` dosyana `export CODEX_TERMUX_LANG=tr` veya `export CODEX_TERMUX_LANG=en` ekle.
+Türkçeyi kalıcı olarak seçmek için `~/.bashrc` dosyana `export CODEX_TERMUX_LANG=tr` ekle. İngilizceye dönmek için bu satırı kaldır ve `unset CODEX_TERMUX_LANG` çalıştır. Bu ayar Codex’in kendi arayüzünü veya yanıt dilini değiştirmez.
 
 <a id="help"></a>
 
