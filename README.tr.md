@@ -113,7 +113,7 @@ apt install --only-upgrade codex
 codex --version
 ```
 
-`Installed` kurulu sürümü, `Candidate` yüklenebilecek sürümü gösterir. İkisi aynıysa paket deposunda daha yeni sürüm yoktur. Çalışan yerel sunucu eski sürümde kaldıysa açık görevleri kaydettikten sonra `codex app-server daemon restart` çalıştır. Bu işlem bağlı oturumları kesebilir.
+**Günlük kullanımda yalnızca `codex` yaz.** Güncellemeden sonra eski sunucu hâlâ çalışıyorsa başlatıcı sürümü kontrol edip yeniden başlatmayı teklif eder. İngilizce menüde **Y**, Türkçe menüde **E** yazıp Enter’a bas. Yeniden başlatma açık görevleri kesebilir. Ertelemek için yalnızca Enter’a bas.
 
 Başlatıcı, paket güncellemelerinde korunması için `dpkg-divert` kullanır. Yeni sürümde `/rc` ve pano kısayollarını tekrar kontrol et. Codex’in soket yolu veya dışa aktarma biçimi değişirse uyumluluk güncellemesi gerekebilir.
 

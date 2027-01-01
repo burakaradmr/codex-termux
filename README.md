@@ -112,7 +112,7 @@ apt install --only-upgrade codex
 codex --version
 ```
 
-Compare `Installed` and `Candidate` to see whether an upgrade is available. If the background server still reports an older version, save active work before running `codex app-server daemon restart`. Restarting can interrupt connected sessions.
+**For everyday use, just run `codex`.** If the previous server is still running after a CLI upgrade, the launcher checks its version and offers to restart it. Press **Y** then Enter to restart, or Enter to keep running tasks connected. A restart can interrupt active sessions.
 
 To update the integration, run these commands in the cloned repository.
 

@@ -143,9 +143,37 @@ def main(force):
     return 0
 
 
+def check_server():
+    """Avoid a daemon RPC on normal launches. Never interrupt work silently."""
+    binary = ROOT / "codex"
+    home = Path(os.getenv("CODEX_HOME") or Path.home() / ".codex")
+    pidfile = home / "app-server-daemon/daemon.pid"
+    command = [str(binary), "app-server", "daemon"]
+    try:
+        if pidfile.stat().st_ctime_ns >= binary.stat().st_ctime_ns:
+            return
+        info = json.loads(query(*command, "version", seconds=4))
+        if not isinstance(info, dict) or info.get("status") != "running":
+            return
+        cli, server = info.get("cliVersion"), info.get("appServerVersion")
+        if not cli or not server or cli == server or info.get("managedCodexVersion") != cli:
+            return
+    except (OSError, ValueError, sp.SubprocessError):
+        return
+    print(msg(f"Codex {cli} · Background server {server}",
+              f"Codex {cli} · Arka plan sunucusu {server}"))
+    answer = input(msg("Restart server? This can interrupt active tasks. [y/N] ",
+                       "Sunucu yeniden başlatılsın mı? Açık görevler kesilebilir. [e/H] "))
+    if answer.strip().lower() in ("y", "yes", "e", "evet"):
+        sp.run([*command, "restart"], check=True, stdout=sp.DEVNULL)
+
+
 if __name__ == "__main__":
     try:
-        sys.exit(main("--force" in sys.argv))
+        if "--check-server" in sys.argv:
+            check_server()
+        else:
+            sys.exit(main("--force" in sys.argv))
     except (EOFError, KeyboardInterrupt):
         sys.exit(130)
     except (OSError, ValueError, sp.SubprocessError) as exc:

@@ -56,3 +56,27 @@ class UpdateTests(unittest.TestCase):
              patch("builtins.input") as prompt:
             self.assertEqual(u.main(False), 0)
             prompt.assert_not_called()
+
+    def test_server_restart_requires_consent_and_version_change(self):
+        with patch.dict("os.environ", CODEX_HOME=str(u.ROOT)), patch.object(u, "query") as query, \
+             patch.object(u.sp, "run") as run, patch("builtins.input") as answer:
+            u.check_server()
+            query.assert_not_called()
+            pid = u.ROOT / "app-server-daemon/daemon.pid"
+            pid.parent.mkdir()
+            pid.touch()
+            import time
+            time.sleep(.05)
+            (u.ROOT / "codex").touch()
+            status = dict(status="running", cliVersion="2", managedCodexVersion="2")
+            query.return_value = json.dumps(dict(status, appServerVersion="2"))
+            u.check_server()
+            answer.assert_not_called()
+            query.return_value = json.dumps(dict(status, appServerVersion="1"))
+            answer.return_value = ""
+            u.check_server()
+            run.assert_not_called()
+            answer.return_value = "y"
+            u.check_server()
+            run.assert_called_once()
+            self.assertEqual(run.call_args.args[0][-1], "restart")
