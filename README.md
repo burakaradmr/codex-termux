@@ -16,14 +16,30 @@ Bağımsız bir topluluk projesidir. OpenAI veya Termux tarafından yayımlanmam
 | `/voice` | Android konuşma tanımayı açar. Metni yazı alanına ekler. Göndermeden önce düzenleyebilirsiniz. |
 | `/termux` | Kısayolları ekranın üst satırında gösterir. |
 
-Pano ve dikte için [Termux:API Android uygulamasını](https://github.com/termux/termux-api) Termux ile aynı dağıtım kaynağından kurun. Aşağıdaki `termux-api` paketi komut satırı istemcisidir. Dikte mikrofon izni ister. Sesin nasıl işlendiği Android’de seçtiğiniz konuşma tanıma hizmetine bağlıdır.
+## Termux:API gerekli mi?
+
+**Yalnızca `/copy`, `/export clipboard` ve `/voice` için gerekli.** Temel Codex kullanımı ve `/rc` için Termux:API gerekmez.
+
+Pano ve dikte için iki bileşen gerekir. **İkisi de yüklüyse tekrar kurmanıza gerek yok.**
+
+1. Telefona [Termux:API Android uygulamasını](https://github.com/termux/termux-api) Termux ile aynı dağıtım kaynağından kurun. Örneğin Termux’u F-Droid’den indirdiyseniz [Termux:API’yi de F-Droid’den](https://f-droid.org/packages/com.termux.api/) indirin.
+2. Termux içinde `pkg install termux-api` çalıştırın. Bu paket komut satırı araçlarını kurar. Android uygulaması ayrıca yüklenir.
+
+Kurulumu kontrol etmek için Termux’ta şu komutları çalıştırın.
+
+```sh
+/system/bin/pm path com.termux.api
+command -v termux-clipboard-set termux-speech-to-text
+```
+
+İlk komutun bir APK yolu, ikincisinin iki komut yolu göstermesi beklenir. Android paket görünürlüğünü kısıtlıyorsa uygulamayı Ayarlar → Uygulamalar bölümünden de kontrol edin. Bu kontroller mikrofon iznini sınamaz. Dikte için mikrofon izni verin. Sesin nasıl işlendiği seçtiğiniz Android konuşma tanıma hizmetine bağlıdır.
 
 ## Kurulum
 
 Standart Termux dizinlerini ve Termux paket yöneticisiyle kurulmuş Codex’i kullanır. Root gerekmez. Önce açık Codex oturumlarındaki işlerinizi kaydedip oturumları kapatın.
 
 ```sh
-pkg install git clang python codex termux-api
+pkg install git clang python codex
 git clone https://github.com/burakaradmr/codex-termux.git
 cd codex-termux
 bash install.sh
@@ -32,6 +48,34 @@ bash install.sh
 Kurulum betiği paket yollarını değiştirdiği için çalıştırmadan önce [betiği](install.sh) ve [C kaynak kodunu](paths.c) inceleyebilirsiniz.
 
 Önceki `codex-termux-rc` kurulumunu güncellemek için eski depo dizininde `git remote set-url origin https://github.com/burakaradmr/codex-termux.git`, `git pull --ff-only` ve `bash install.sh` komutlarını sırayla çalıştırın. Yukarıdaki bağımlılıkları önce yükleyin. Paket yönlendirmesinin bozulmaması için iç dizin adı korunur.
+
+## Güncelleme
+
+**Codex’i açmak yeni sürümü otomatik kurmaz.** Codex CLI ile bu depodaki Termux araçları ayrı güncellenir. Birinin güncellenmesi diğerini güncellemez.
+
+### Codex CLI
+
+Yeni sürüm Termux paket deposuna ulaştığında yüklenebilir. Bu tarih masaüstü sürümünün çıkışından farklı olabilir. Önce çalışmalarınızı kaydedip açık Codex oturumlarından çıkın.
+
+```sh
+pkg update
+apt-cache policy codex
+apt install --only-upgrade codex
+codex --version
+```
+
+`Installed` kurulu sürümü, `Candidate` yüklenebilecek sürümü gösterir. İkisi aynıysa paket deposunda daha yeni sürüm yoktur. Çalışan yerel sunucu eski sürümde kaldıysa açık görevleri kaydettikten sonra `codex app-server daemon restart` çalıştırın. Bu işlem bağlı oturumları kesebilir.
+
+Başlatıcı, paket güncellemelerinde korunması için `dpkg-divert` kullanır. Yeni sürümde `/rc` ve pano kısayollarını tekrar kontrol edin. Codex’in soket yolu veya dışa aktarma biçimi değişirse uyumluluk güncellemesi gerekebilir.
+
+### Codex Termux araçları
+
+Depoyu klonladığınız dizinde çalıştırın.
+
+```sh
+git pull --ff-only
+bash install.sh
+```
 
 ## Kısayollar nasıl kullanılır?
 
