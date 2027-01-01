@@ -1,71 +1,88 @@
 # Codex Termux
 
-Android’de Codex CLI ile çalışırken son yanıtı panoya kopyalayın, konuşarak bir taslak hazırlayın veya oturuma başka bir cihazdan bağlanın. Kurulumdan sonra Termux’ta yalnızca `codex` yazmanız yeterli.
+**English** · [Türkçe](README.tr.md)
 
-**Test edilen ortam** · Android ARM64 · Termux · Codex CLI 0.174.0
+Run Codex CLI in Termux on Android. Pair another device with Remote Control, copy a reply to the Android clipboard, or dictate a draft and edit it before sending.
 
-Bağımsız bir topluluk projesidir. OpenAI veya Termux tarafından yayımlanmamıştır.
+**Tested on** Android ARM64 with Termux and Codex CLI 0.174.0. This is an independent community project. It is unaffiliated with OpenAI and Termux.
 
-## Komutlar
+## Quick start
 
-| Komut | Termux’ta ne yapar? |
-| --- | --- |
-| `/rc` | Codex’in kendi uzaktan erişim menüsünü açar. |
-| `/copy` | Son asistan yanıtının Markdown metnini Android panosuna kopyalar. |
-| `/export clipboard` | Açık konuşmanın tamamını, kullanıcı mesajları ve işlem çıktıları dahil, panoya kopyalar. |
-| `/voice` | Android konuşma tanımayı açar. Metni yazı alanına ekler. Göndermeden önce düzenleyebilirsiniz. |
-| `/termux` | Kısayolları ekranın üst satırında gösterir. |
-
-## Termux:API gerekli mi?
-
-**Yalnızca `/copy`, `/export clipboard` ve `/voice` için gerekli.** Temel Codex kullanımı ve `/rc` için Termux:API gerekmez.
-
-Pano ve dikte için iki bileşen gerekir. **İkisi de yüklüyse tekrar kurmanıza gerek yok.**
-
-1. Telefona [Termux:API Android uygulamasını](https://github.com/termux/termux-api) Termux ile aynı dağıtım kaynağından kurun. Örneğin Termux’u F-Droid’den indirdiyseniz [Termux:API’yi de F-Droid’den](https://f-droid.org/packages/com.termux.api/) indirin.
-2. Termux içinde `pkg install termux-api` çalıştırın. Bu paket komut satırı araçlarını kurar. Android uygulaması ayrıca yüklenir.
-
-Kurulumu kontrol etmek için Termux’ta şu komutları çalıştırın.
-
-```sh
-/system/bin/pm path com.termux.api
-command -v termux-clipboard-set termux-speech-to-text
-```
-
-İlk komutun bir APK yolu, ikincisinin iki komut yolu göstermesi beklenir. Android paket görünürlüğünü kısıtlıyorsa uygulamayı Ayarlar → Uygulamalar bölümünden de kontrol edin. Bu kontroller mikrofon iznini sınamaz. Dikte için mikrofon izni verin. Sesin nasıl işlendiği seçtiğiniz Android konuşma tanıma hizmetine bağlıdır.
-
-## Kurulum
-
-Standart Termux dizinlerini ve Termux paket yöneticisiyle kurulmuş Codex’i kullanır. Root gerekmez. Önce açık Codex oturumlarındaki işlerinizi kaydedip oturumları kapatın.
+Use a standard Termux installation and the Codex package from the Termux repository. No root access is required. Save your work and close existing Codex sessions before installing.
 
 ```sh
 pkg install git clang python codex
 git clone https://github.com/burakaradmr/codex-termux.git
 cd codex-termux
 bash install.sh
+codex
 ```
 
-Kurulum betiği paket yollarını değiştirdiği için çalıştırmadan önce [betiği](install.sh) ve [C kaynak kodunu](paths.c) inceleyebilirsiniz.
+The [installer](install.sh) changes the package executable path and builds a [socket compatibility library](paths.c). Keep the cloned directory for updates and removal.
 
-Önceki `codex-termux-rc` kurulumunu güncellemek için eski depo dizininde `git remote set-url origin https://github.com/burakaradmr/codex-termux.git`, `git pull --ff-only` ve `bash install.sh` komutlarını sırayla çalıştırın. Yukarıdaki bağımlılıkları önce yükleyin. Paket yönlendirmesinin bozulmaması için iç dizin adı korunur.
+## Commands
 
-## Güncelleme
+Type a command on an empty chat line and press Enter. The added shortcuts do not appear in Codex autocomplete. Bracketed pastes are ignored.
 
-Termux’ta doğrudan `codex` yazdığınızda başlatıcı **20 saatte bir** Termux paket listesini yeniler ve bu deponun GitHub’daki `main` dalını kontrol eder. Yeni sürüm varsa değişecek paketleri ve sürümlerini gösterir. **Yüklemek için onayınız gerekir.**
+| Command | What it does | Requires Termux:API |
+| --- | --- | --- |
+| `/rc` | Opens the built-in Remote Control menu | No |
+| `/copy` | Copies the last assistant reply as Markdown | Yes |
+| `/export clipboard` | Copies the whole conversation, including your messages and command output | Yes |
+| `/voice` | Dictates a draft using Android speech recognition. Review it before sending. | Yes |
+| `/termux` | Shows a shortcut reminder at the top of the terminal | No |
 
-| Seçim | Sonuç |
+Shortcuts work in interactive sessions started with `codex`, `codex resume`, `codex fork` or `codex --no-alt-screen`. Run `CODEX_TERMUX_KEYS=0 codex` to use only built-in commands.
+
+### Remote Control
+
+Sign in to ChatGPT if prompted. In Codex, enter `/rc`, choose **Enable**, then **Add device**. Keep the pairing code private. Use **Disable** to turn access off. Installing the project does not enable remote access. Android may disconnect a session if it stops background processes.
+
+### Clipboard and dictation
+
+Skip this section if you already have both components.
+
+1. Install the [Termux:API Android app](https://github.com/termux/termux-api) from the same source as Termux. For example, if you installed Termux from F-Droid, use [Termux:API from F-Droid](https://f-droid.org/packages/com.termux.api/).
+2. Run `pkg install termux-api` in Termux to install the command-line tools.
+3. Allow microphone access for dictation. Your Android speech recognition provider determines how audio is processed.
+
+Check the app and both commands with the following lines. Expect one APK path and two command paths. If Android restricts package visibility, check Settings → Apps. These checks do not test microphone access.
+
+```sh
+/system/bin/pm path com.termux.api
+command -v termux-clipboard-set termux-speech-to-text
+```
+
+**Privacy.** Copying uses Codex’s `/export` command. It writes a temporary Markdown transcript under the private `~/.rcd` directory and removes it afterward. A forced shutdown can leave a file behind. Wait until the current task finishes before copying. The parser uses Markdown section headings, so matching headings inside replies may affect the result. Check for sensitive content before sharing.
+
+## Language
+
+The launcher, update menu and shortcut notices use Turkish on Turkish devices and English everywhere else. To override the language for one session, run either command.
+
+```sh
+CODEX_TERMUX_LANG=en codex
+CODEX_TERMUX_LANG=tr codex
+```
+
+For a persistent choice, add `export CODEX_TERMUX_LANG=en` or `export CODEX_TERMUX_LANG=tr` to your shell profile. Language detection checks `CODEX_TERMUX_LANG`, `LC_ALL`, `LC_MESSAGES`, the Android system locale and `LANG`, in that order. This setting leaves Codex’s native interface and response language unchanged.
+
+## Updates
+
+Running `codex` interactively without arguments checks for updates **once every 20 hours**. The launcher refreshes the Termux package index and checks the GitHub `main` branch. It shows the available versions before asking you to choose.
+
+| Choice | Action |
 | --- | --- |
-| **Enter** veya **1** | Listelenen güncellemeleri yükler ve Codex’i açar. |
-| **2** | Bu kontrolü atlar. Bir sonraki otomatik kontrolde yeniden sorar. |
-| **3** | Gösterilen paket sürümünü ve Git commit’ini ayrı ayrı atlar. Yeni sürüm çıkınca yeniden sorar. |
+| **Enter** or **1** | Install the listed updates and open Codex |
+| **2** | Skip until the next scheduled check |
+| **3** | Skip the displayed package version and Git revision independently |
 
-Beklemeden kontrol etmek için Termux’ta `codex termux-update` çalıştırın. Bu komut atlanan sürümleri de gösterir ve işlem bitince terminale döner. Bir kez kontrol etmeden açmak için `CODEX_TERMUX_UPDATE=0 codex` kullanın. Betiklerde ve `codex exec` gibi alt komutlarda açılış menüsü çalışmaz.
+Use `codex termux-update` to check immediately, including skipped versions, and return to the shell. Use `CODEX_TERMUX_UPDATE=0 codex` to bypass the next check. Scripts and subcommands such as `codex exec` skip the startup menu.
 
-Kontrol için internet gerekir. Bağlantı kurulamazsa mevcut paket listesi kullanılır ve Codex açılmaya devam eder. Tercihler `~/.cache/codex-termux/state.json` dosyasında tutulur. GitHub güncellemesi için klonladığınız dizini koruyun. Araç güncellemesi onaylandığında temiz bir `main` dalında yalnızca ileri yönde güncelleme yapılır ve gösterilen commit’in `install.sh` betiği çalışır. Yerel değişiklikler varsa önce onları kaydedin. Sürüm değişiklikleri çalışan oturumlara hemen yansımayabilir.
+If the package index cannot be refreshed, the launcher uses the local cache. Preferences live in `~/.cache/codex-termux/state.json`. Updating the integration requires a clean checkout on `main`. The updater fast-forwards to the displayed commit and runs its `install.sh`. Save local changes first.
 
-### Codex CLI
+### Manual updates
 
-Yeni sürüm Termux paket deposuna ulaştığında yüklenebilir. Bu tarih masaüstü sürümünün çıkışından farklı olabilir. Önce çalışmalarınızı kaydedip açık Codex oturumlarından çıkın.
+Codex CLI updates arrive through the Termux package repository. Release dates may differ from desktop releases. Save your work and close open sessions before upgrading.
 
 ```sh
 pkg update
@@ -74,51 +91,28 @@ apt install --only-upgrade codex
 codex --version
 ```
 
-`Installed` kurulu sürümü, `Candidate` yüklenebilecek sürümü gösterir. İkisi aynıysa paket deposunda daha yeni sürüm yoktur. Çalışan yerel sunucu eski sürümde kaldıysa açık görevleri kaydettikten sonra `codex app-server daemon restart` çalıştırın. Bu işlem bağlı oturumları kesebilir.
+Compare `Installed` and `Candidate` to see whether an upgrade is available. If the background server still reports an older version, save active work before running `codex app-server daemon restart`. Restarting can interrupt connected sessions.
 
-Başlatıcı, paket güncellemelerinde korunması için `dpkg-divert` kullanır. Yeni sürümde `/rc` ve pano kısayollarını tekrar kontrol edin. Codex’in soket yolu veya dışa aktarma biçimi değişirse uyumluluk güncellemesi gerekebilir.
-
-### Codex Termux araçları
-
-Depoyu klonladığınız dizinde çalıştırın.
+To update the integration, run these commands in the cloned repository.
 
 ```sh
 git pull --ff-only
 bash install.sh
 ```
 
-## Kısayollar nasıl kullanılır?
+Migrating from `codex-termux-rc`? Install the dependencies above, then run `git remote set-url origin https://github.com/burakaradmr/codex-termux.git` in the old checkout before pulling. The internal directory retains its original name to preserve package diversion.
 
-Boş sohbet satırında komutu yazıp Enter’a basın. Ek kısayollar Codex’in otomatik tamamlama listesinde görünmez. Yapıştırılmış bloklar yorumlanmaz. Kısayollar `codex`, `codex resume`, `codex fork` ve `codex --no-alt-screen` ile etkileşimli kullanımda devrededir. Yalnızca yerleşik komutları kullanmak için `CODEX_TERMUX_KEYS=0 codex` çalıştırın.
+## How it works
 
-**Pano gizliliği** · Kopyalama, Codex’in `/export` komutunu kullanır. Geçici Markdown dosyası özel `~/.rcd` dizininde oluşturulur ve işlem sonunda silinir. İşlem zorla sonlandırılırsa dosya kalabilir. Görev sürerken dışa aktarım kullanılamaz. Son yanıt Markdown bölüm başlıklarından ayrıştırılır. Yanıttaki aynı adlı başlıklar sonucu etkileyebilir. Panoya hassas bilgi kopyalamadan önce içeriği kontrol edin.
+- The [launcher](launcher) loads a small shared library through `LD_PRELOAD` for Codex and its child processes. It maps the private socket directory from `/tmp/codex-daemon-<UID>` to `~/.rcd` with permissions `0700`. When Codex reads the socket link, the library returns the logical path Codex expects.
+- `dpkg-divert` keeps the packaged binary at `$PREFIX/libexec/codex-termux-rc/codex` and the launcher at the normal `codex` path.
+- The installer creates the `~/.codex/packages/app-server-daemon/current` link, enables automatic server startup and disables independent server updates. Termux manages the CLI package.
 
-**Uyumluluk** · 0.174.0 sürümünde `/daemon`, `/config`, `/model`, `/permissions`, `/theme`, `/usage` ve `/worktree` menülerinin açıldığı doğrulandı. Bunlar yerleşik Codex komutlarıdır. `/ide` etkin bir VS Code veya Cursor eklentisine ihtiyaç duyar. Masaüstüne geçiş sağlayan `/app` Android’de yoktur. `/voice` tek seferlik dikte sunar. Canlı sesli görüşme ve yanıtın bir bölümünü seçerek kopyalama desteklenmez.
+## Compatibility and troubleshooting
 
-## Uzaktan erişim
+The built-in `/daemon`, `/config`, `/model`, `/permissions`, `/theme`, `/usage` and `/worktree` menus opened in testing. `/ide` requires an active VS Code or Cursor extension. Desktop handoff via `/app` is unavailable on Android. Dictation is single-shot. Live voice conversations and partial reply selection are unsupported.
 
-1. Termux’ta `codex` yazın. Gerekirse ChatGPT hesabınızla oturum açın.
-2. Codex içinde `/rc` yazıp **Enable** seçeneğini seçin.
-3. Bir cihaz bağlamak için **Add device** seçeneğini kullanın. Eşleştirme kodunu paylaşmayın.
-4. Erişimi kapatmak için aynı menüden **Disable** seçeneğini seçin.
-
-Kurulum uzaktan erişimi kendiliğinden açmaz. Android arka plan işlemlerini durdurursa bağlantı kesilebilir.
-
-## Nasıl çalışır?
-
-Codex, yerel sunucunun soketi için Android’de yazma izni bulunmayabilen `/tmp/codex-daemon-<UID>` dizinini kullanır. Yalnızca soketi taşımak yeterli olmaz. Codex, menüyü açarken bağlantı hedefini de denetler.
-
-- [Başlatıcı](launcher), Codex ve ondan başlatılan işlemler için küçük bir paylaşımlı kitaplığı `LD_PRELOAD` ile yükler. Kitaplık ilgili soket dizinini `~/.rcd` altına yönlendirir ve bağlantı okunurken Codex’in beklediği yolu döndürür. Dizin izinleri `0700` olarak ayarlanır.
-- `dpkg-divert`, paketle gelen programı `$PREFIX/libexec/codex-termux-rc/codex` altında tutar. Başlatıcı normal `codex` komutunu devralır. Kabuk ayarlarını düzenlemek gerekmez.
-- Kurulum, `~/.codex/packages/app-server-daemon/current` bağlantısını oluşturur. Yerel sunucunun otomatik başlatılmasını açar ve Codex’in bağımsız sunucu güncellemelerini kapatır. Codex paketini Termux üzerinden güncelleyebilirsiniz.
-
-## Testler
-
-`python -B -m unittest -v` komutu Markdown ayrıştırmayı, geçici dosya temizliğini ve diktenin otomatik gönderilmemesini sınar. Testlerde Android API çağrıları taklit edilir.
-
-## Sorun giderme
-
-**Enable pasif görünüyorsa** açık oturumdan `/exit` ile çıkın. Termux’ta aşağıdaki kontrolleri çalıştırın.
+If **Enable** is unavailable, exit with `/exit` and check the launcher and server.
 
 ```sh
 type -a codex
@@ -126,14 +120,10 @@ codex --version
 codex app-server daemon version
 ```
 
-Eski bir kabuk işlevi veya takma ad görünüyorsa onu kaldırıp yeni bir terminal açın. Sunucu çalışmıyorsa `codex app-server daemon start` komutunu deneyin. Yeni Codex sürümlerinde soket yolları değişebilir. Sorun bildirirken sürümü ve hata metnini ekleyin. Oturum bilgilerini veya eşleştirme kodlarını yayımlamayın.
+Remove stale aliases or shell functions and reopen Termux. If the server is stopped, try `codex app-server daemon start`. New Codex releases may change socket paths or export formatting. [Report an issue](https://github.com/burakaradmr/codex-termux/issues) with the version and error message. Keep credentials, transcripts and pairing codes private.
 
-## Kaldırma
+Run `python -B -m unittest -v` from the repository to test language selection, shortcuts and updates. Tests simulate Android API calls.
 
-Önce uzaktan erişimi kapatın ve açık işlerinizi kaydedin. Depo dizininde çalıştırın.
+## Uninstall
 
-```sh
-bash uninstall.sh
-```
-
-Betik yerel sunucuyu durdurur, paket programını eski yoluna taşır ve sunucu ayarlarını varsayılan değerlere döndürür (`daemon_auto_start=false`, `daemon_updates=true`). Daha önce özel değerler kullandıysanız yeniden ayarlayın. Sohbetler, hesap bilgileri ve `~/.rcd` dizini korunur.
+Disable Remote Control and save your work. Run `bash uninstall.sh` in the cloned repository. The script stops the server, restores the packaged executable and resets `daemon_auto_start=false` and `daemon_updates=true`. Reapply any custom settings afterward. Chats, account data and `~/.rcd` are preserved.

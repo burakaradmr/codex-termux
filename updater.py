@@ -1,11 +1,16 @@
 """Interactive, opt-in updates for the Termux launcher."""
 import fcntl
+import sys
 import json
 import os
 from pathlib import Path
+
+# The launcher uses Python isolated mode, which excludes the script directory.
+if sys.flags.isolated:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ct_language import msg
 import re
 import subprocess as sp
-import sys
 import time
 
 ROOT = Path(__file__).resolve().parent
@@ -25,7 +30,7 @@ def package():
     old = query("dpkg-query", "-W", "-f=${Version}", "codex")
     new = re.search(r"Candidate:\s+(\S+)", query("apt-cache", "policy", "codex"))
     if not new or new[1] == "(none)":
-        raise ValueError("Paket bulunamadı")
+        raise ValueError(msg("Package not found", "Paket bulunamadı"))
     if sp.call(["dpkg", "--compare-versions", new[1], "gt", old]) == 0:
         return old, new[1]
 
@@ -33,7 +38,7 @@ def package():
 def repo():
     path = Path((ROOT / "source").read_text().strip())
     if not path.is_absolute() or not (path / ".git").exists():
-        raise ValueError("Depo bulunamadı")
+        raise ValueError(msg("Repository not found", "Depo bulunamadı"))
     return path
 
 
@@ -42,7 +47,7 @@ def tools():
     new = query("git", "ls-remote", "--exit-code", URL, "refs/heads/main",
                 cwd=repo(), seconds=8).split("\t")[0]
     if not all(re.fullmatch("[a-f0-9]{40}", x) for x in (old, new)):
-        raise ValueError("Geçersiz Git sürümü")
+        raise ValueError(msg("Invalid Git revision", "Geçersiz Git sürümü"))
     if old != new:
         return old, new
 
@@ -52,13 +57,13 @@ def install_tools(target):
     def git(*args):
         return query("git", *args, cwd=path, seconds=60)
     if git("branch", "--show-current") != "main" or git("status", "--porcelain"):
-        raise ValueError("main dalı ve temiz çalışma dizini gerekli")
+        raise ValueError(msg("Switch to main and make sure the working tree is clean.", "main dalı ve temiz çalışma dizini gerekli"))
     git("fetch", "--no-tags", URL, "refs/heads/main")
     if git("rev-parse", "FETCH_HEAD") != target:
-        raise ValueError("GitHub sürümü değişti. Tekrar kontrol edin.")
+        raise ValueError(msg("The GitHub revision changed. Check again.", "GitHub sürümü değişti. Tekrar kontrol edin."))
     git("merge", "--ff-only", target)
     if git("rev-parse", "HEAD") != target:
-        raise ValueError("Yerel sürüm farklı")
+        raise ValueError(msg("The local revision differs from the selected update.", "Yerel sürüm farklı"))
     sp.run(["bash", "install.sh"], cwd=path, check=True)
 
 
@@ -80,7 +85,7 @@ def main(force):
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
         if force:
-            print("Başka bir güncelleme kontrolü sürüyor.")
+            print(msg("Another update check is running.", "Başka bir güncelleme kontrolü sürüyor."))
         return 0
     try:
         state = json.loads((STATE / "state.json").read_text())
@@ -91,35 +96,35 @@ def main(force):
     now = int(time.time())
     if not force and 0 <= now - int(state.get("checked", 0)) < INTERVAL:
         return 0
-    print("Codex Termux · Güncellemeler kontrol ediliyor…", flush=True)
+    print(msg("Codex Termux · Checking for updates…", "Codex Termux · Güncellemeler kontrol ediliyor…"), flush=True)
     failed = False
     try:
         query("apt-get", "-o", "Acquire::Retries=0", "-o",
               "APT::Update::Error-Mode=any", "update", seconds=12)
     except (OSError, sp.SubprocessError):
-        print("Paket listesi yenilenemedi. Yerel liste kullanılıyor.")
+        print(msg("Could not refresh the package list. Using the local cache.", "Paket listesi yenilenemedi. Yerel liste kullanılıyor."))
         failed = True
     found = {}
     for name, check in (("Codex CLI", package), ("Codex Termux", tools)):
         try:
             found[name] = check()
         except (OSError, ValueError, sp.SubprocessError):
-            print(name, "kontrol edilemedi.")
+            print(name, msg("check failed.", "kontrol edilemedi."))
             failed = True
     changes = pending(found, state.setdefault("skip", {}), force)
     if not changes:
         if force and not failed:
-            print("Codex CLI ve Codex Termux güncel.")
+            print(msg("Codex CLI and Codex Termux are up to date.", "Codex CLI ve Codex Termux güncel."))
         state["checked"] = now
         save(state)
         return 0
-    print("\nGüncelleme mevcut")
+    print(msg("\nUpdate available", "\nGüncelleme mevcut"))
     for name, (old, new) in changes.items():
         if name == "Codex Termux":
             old, new = old[:8], new[:8]
         print(f"  {name}   {old} → {new}")
-    print("\n1. Şimdi güncelle (Enter)\n2. Şimdilik atla\n3. Sonraki sürüme kadar atla")
-    choice = input("Seçim [1/2/3] ").strip()
+    print(msg("\n1. Update now (Enter)\n2. Skip for now\n3. Skip until the next version", "\n1. Şimdi güncelle (Enter)\n2. Şimdilik atla\n3. Sonraki sürüme kadar atla"))
+    choice = input(msg("Choose [1/2/3] ", "Seçim [1/2/3] ")).strip()
     if choice == "3":
         state["skip"].update({k: v[1] for k, v in changes.items()})
     elif choice in ("", "1"):
@@ -129,7 +134,7 @@ def main(force):
                     "codex=" + target], check=True)
         if "Codex Termux" in changes:
             install_tools(changes["Codex Termux"][1])
-        print("Güncelleme tamamlandı.")
+        print(msg("Update complete.", "Güncelleme tamamlandı."))
         state["checked"] = now
         save(state)
         return 10
@@ -144,5 +149,5 @@ if __name__ == "__main__":
     except (EOFError, KeyboardInterrupt):
         sys.exit(130)
     except (OSError, ValueError, sp.SubprocessError) as exc:
-        print("Güncelleme tamamlanamadı.", exc, file=sys.stderr)
+        print(msg("Update failed.", "Güncelleme tamamlanamadı."), exc, file=sys.stderr)
         sys.exit(1)

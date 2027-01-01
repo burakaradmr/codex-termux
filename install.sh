@@ -1,7 +1,14 @@
 #!/data/data/com.termux/files/usr/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
-[[ ${PREFIX:-} == /data/data/com.termux/files/usr && $HOME == /data/data/com.termux/files/home ]] || { echo 'Standart Termux dizini gerekli.'; exit 1; }
+lang=${CODEX_TERMUX_LANG:-${LC_ALL:-${LC_MESSAGES:-$(/system/bin/getprop persist.sys.locale 2>/dev/null || true)}}}
+message() {
+    case "${lang:-${LANG:-en}}" in
+        tr|tr[-_.]*) echo "$2" ;;
+        *) echo "$1" ;;
+    esac
+}
+[[ ${PREFIX:-} == /data/data/com.termux/files/usr && $HOME == /data/data/com.termux/files/home ]] || { message 'The standard Termux installation path is required.' 'Standart Termux dizini gerekli.'; exit 1; }
 dir="$PREFIX/libexec/codex-termux-rc"
 bin="$PREFIX/bin/codex"
 pkg="$HOME/.codex/packages/app-server-daemon"
@@ -10,12 +17,12 @@ command -v python >/dev/null || { echo "pkg install python"; exit 1; }
 dpkg-query -W codex >/dev/null
 [[ -x $bin && -x $PREFIX/bin/codex-code-mode-host ]]
 if [[ -e $pkg/current || -L $pkg/current ]]; then
-    [[ $(readlink "$pkg/current") == termux && -L $pkg/current/bin/codex ]] || { echo 'Mevcut sunucu paketine dokunulmadı.'; exit 1; }
+    [[ $(readlink "$pkg/current") == termux && -L $pkg/current/bin/codex ]] || { message 'Existing server package left unchanged.' 'Mevcut sunucu paketine dokunulmadı.'; exit 1; }
 fi
 [[ ! -L $HOME/.rcd && ! -L $dir ]] || exit 1
 mkdir -p "$dir" "$HOME/.rcd"
 chmod 700 "$HOME/.rcd"
-install -m 600 terminal.py updater.py "$dir/"
+install -m 600 terminal.py updater.py ct_language.py "$dir/"
 pwd -P > "$dir/source"
 clang -O2 -shared -fPIC -Wall -Werror -DSOCKET_ROOT=\"/tmp/codex-daemon-$(id -u)\" \
     -DLOCAL_DIR=\"$HOME/.rcd\" paths.c -ldl -o "$dir/paths.so.new"

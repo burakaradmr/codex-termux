@@ -12,6 +12,11 @@ import time
 import tty
 from pathlib import Path
 
+# The launcher uses Python isolated mode, which excludes the script directory.
+if sys.flags.isolated:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ct_language import msg
+
 COMMANDS = (b"/copy", b"/export clipboard", b"/voice", b"/termux")
 PREFIX = Path("/data/data/com.termux/files/usr/bin")
 
@@ -57,11 +62,11 @@ def api(tool, data=b"", timeout=8):
 def shortcut(fd, cmd):
     write(fd, b"\x7f" * len(cmd))
     if cmd == b"/termux":
-        notice("/copy | /export clipboard | /voice (dikte) | /rc")
+        notice(msg("/copy | /export clipboard | /voice (dictation) | /rc", "/copy | /export clipboard | /voice (dikte) | /rc"))
         return
     try:
         if cmd == b"/voice":
-            notice("Android diktesi • Metni göndermeden önce kontrol edin")
+            notice(msg("Android dictation • Review before sending", "Android diktesi • Metni göndermeden önce kontrol edin"))
             text = api("termux-speech-to-text", timeout=60).decode(errors="replace")
             text = " ".join(re.sub(r"[\x00-\x1f\x7f-\x9f]", " ", text).split())
             if text:
@@ -85,14 +90,14 @@ def shortcut(fd, cmd):
                     if path.parent.name.encode() in plain and b"chat.md" in plain:
                         break
             else:
-                notice("Sohbet ekranına dönün ve yeniden deneyin.")
+                notice(msg("Return to the chat and try again.", "Sohbet ekranına dönün ve yeniden deneyin."))
                 return
             time.sleep(.12)
             write(fd, b"\r")
             deadline = time.monotonic() + 10
             while not path.exists():
                 if time.monotonic() > deadline:
-                    notice("Dışa aktarılamadı. Açık bir sohbet gerekli.")
+                    notice(msg("Export failed. Open a conversation first.", "Dışa aktarılamadı. Açık bir sohbet gerekli."))
                     return
                 if select.select([fd], [], [], .1)[0]:
                     data = os.read(fd, 65536)
@@ -100,17 +105,17 @@ def shortcut(fd, cmd):
                         return
                     write(1, data)
                     if b"disabled while a task" in data:
-                        notice("Görev tamamlandıktan sonra tekrar deneyin.")
+                        notice(msg("Try again after the task finishes.", "Görev tamamlandıktan sonra tekrar deneyin."))
                         return
             markdown = path.read_text()
         text = last_answer(markdown) if cmd == b"/copy" else markdown
         if not text:
-            notice("Kopyalanacak yanıt yok.")
+            notice(msg("No reply to copy.", "Kopyalanacak yanıt yok."))
             return
         api("termux-clipboard-set", text.encode())
-        notice("Android panosuna kopyalandı.")
+        notice(msg("Copied to the Android clipboard.", "Android panosuna kopyalandı."))
     except (OSError, subprocess.SubprocessError):
-        notice("Termux:API uygulamasını ve izinlerini kontrol edin.")
+        notice(msg("Check the Termux:API app and its permissions.", "Termux:API uygulamasını ve izinlerini kontrol edin."))
 
 
 def main():
