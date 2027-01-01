@@ -6,6 +6,7 @@ dir="$PREFIX/libexec/codex-termux-rc"
 bin="$PREFIX/bin/codex"
 pkg="$HOME/.codex/packages/app-server-daemon"
 real="$dir/codex"
+command -v python >/dev/null || { echo "pkg install python"; exit 1; }
 dpkg-query -W codex >/dev/null
 [[ -x $bin && -x $PREFIX/bin/codex-code-mode-host ]]
 if [[ -e $pkg/current || -L $pkg/current ]]; then
@@ -14,6 +15,7 @@ fi
 [[ ! -L $HOME/.rcd && ! -L $dir ]] || exit 1
 mkdir -p "$dir" "$HOME/.rcd"
 chmod 700 "$HOME/.rcd"
+install -m 600 terminal.py "$dir/terminal.py"
 clang -O2 -shared -fPIC -Wall -Werror -DSOCKET_ROOT=\"/tmp/codex-daemon-$(id -u)\" \
     -DLOCAL_DIR=\"$HOME/.rcd\" paths.c -ldl -o "$dir/paths.so.new"
 mv "$dir/paths.so.new" "$dir/paths.so"

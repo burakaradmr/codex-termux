@@ -5,4 +5,9 @@ case ":${LD_PRELOAD:-}:" in
     *:"$dir/paths.so":*) ;;
     *) export LD_PRELOAD="$dir/paths.so${LD_PRELOAD:+:$LD_PRELOAD}" ;;
 esac
+if [ -t 0 ] && [ -t 1 ] && [ "${CODEX_TERMUX_KEYS:-1}" = 1 ]; then
+    case "${1:-}" in
+        ""|resume|fork|--no-alt-screen) exec /data/data/com.termux/files/usr/bin/python -I "$dir/terminal.py" "$dir/codex" "$@" ;;
+    esac
+fi
 exec "$dir/codex" "$@"
