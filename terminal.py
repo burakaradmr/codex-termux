@@ -17,7 +17,7 @@ if sys.flags.isolated:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ct_language import msg
 
-COMMANDS = (b"/copy", b"/export clipboard", b"/voice", b"/termux")
+COMMANDS = (b"/copy", b"/export clipboard", b"/termux")
 PREFIX = Path("/data/data/com.termux/files/usr/bin")
 
 
@@ -62,16 +62,9 @@ def api(tool, data=b"", timeout=8):
 def shortcut(fd, cmd):
     write(fd, b"\x7f" * len(cmd))
     if cmd == b"/termux":
-        notice(msg("/copy | /export clipboard | /voice (dictation) | /rc", "/copy | /export clipboard | /voice (dikte) | /rc"))
+        notice("/copy | /export clipboard | /rc")
         return
     try:
-        if cmd == b"/voice":
-            notice(msg("Android dictation • Review before sending", "Android diktesi • Metni göndermeden önce kontrol edin"))
-            text = api("termux-speech-to-text", timeout=60).decode(errors="replace")
-            text = " ".join(re.sub(r"[\x00-\x1f\x7f-\x9f]", " ", text).split())
-            if text:
-                write(fd, b"\x1b[200~" + text.encode() + b"\x1b[201~")
-            return
         with tempfile.TemporaryDirectory(dir=Path.home() / ".rcd") as folder:
             path = Path(folder) / "chat.md"
             write(fd, b"/export " + os.fsencode(path))

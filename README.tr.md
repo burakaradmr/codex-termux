@@ -11,7 +11,7 @@
 
 <p align="center">
   <b>Android telefonunda Codex CLI kullan.</b><br/>
-  İsteğini sesle yaz, Termux’ta düzenle, yanıtı istediğin Android uygulamasına yapıştır.
+  Projeni Termux’ta aç, başka bir cihazdan bağlan ve yanıtları Android panosuna kopyala.
 </p>
 
 <p align="center"><a href="#install">Kurulum</a> · <a href="#first">İlk oturum</a> · <a href="#commands">Komutlar</a> · <a href="#api">Termux:API</a> · <a href="#updates">Güncelleme</a> · <a href="#help">Yardım</a></p>
@@ -30,7 +30,7 @@ bash install.sh
 codex
 ```
 
-[Kurulum betiği](install.sh) çalıştırılabilir dosyanın yolunu değiştirir. Güncelleme ve kaldırma için depo klasörünü sakla. **Uzaktan erişim için Termux:API gerekmez.** Pano ve dikte için [iki API bileşenini de kur](#api).
+[Kurulum betiği](install.sh) çalıştırılabilir dosyanın yolunu değiştirir. Güncelleme ve kaldırma için depo klasörünü sakla. **Uzaktan erişim için Termux:API gerekmez.** Pano için [iki API bileşenini de kur](#api).
 
 <a id="first"></a>
 
@@ -38,9 +38,9 @@ codex
 
 Gerekirse oturum aç. Bildiğin bir proje klasöründe şunu dene.
 
-1. `/voice` yaz ve “Bu projeyi anlamak için önce hangi dosyayı açmalıyım?” diye sor.
-2. Ekrandaki metni kontrol et. İstersen düzenle, sonra Enter’a bas.
-3. Yanıt tamamlanınca `/copy` yaz. Artık yanıtı notlarına yapıştırabilirsin.
+1. `/status` ile oturum ayarlarını kontrol et.
+2. “Bu projeyi anlamak için önce hangi dosyayı açmalıyım?” yazıp Enter’a bas.
+3. [Termux:API](#api) kuruluysa yanıt tamamlanınca `/copy` yaz. Yanıtı notlarına yapıştırabilirsin.
 
 **Başka bir cihaz bağlamak ister misin?** `/rc` yaz, **Enable** ve ardından **Add device** seçeneklerini kullan. Eşleştirme kodunu gizli tut. Erişimi kapatmak için **Disable** seçeneğini kullan. Android arka plan işlemini durdurursa bağlantı kesilebilir.
 
@@ -53,7 +53,6 @@ Gerekirse oturum aç. Bildiğin bir proje klasöründe şunu dene.
 | `/rc` | Codex’in kendi uzaktan erişim menüsünü açar. |
 | `/copy` | Son asistan yanıtının Markdown metnini Android panosuna kopyalar. |
 | `/export clipboard` | Açık konuşmanın tamamını, kullanıcı mesajları ve işlem çıktıları dahil, panoya kopyalar. |
-| `/voice` | Android konuşma tanımayı açar. Metni yazı alanına ekler. Göndermeden önce düzenleyebilirsin. |
 | `/termux` | Kısayolları ekranın üst satırında gösterir. |
 
 Boş sohbet satırında komutu yazıp Enter’a bas. Ek kısayollar Codex’in otomatik tamamlama listesinde görünmez. Yapıştırılmış bloklar yorumlanmaz. Kısayollar `codex`, `codex resume`, `codex fork` ve `codex --no-alt-screen` ile etkileşimli kullanımda devrededir. Yalnızca yerleşik komutları kullanmak için `CODEX_TERMUX_KEYS=0 codex` çalıştır.
@@ -62,9 +61,9 @@ Boş sohbet satırında komutu yazıp Enter’a bas. Ek kısayollar Codex’in o
 
 ## Termux:API
 
-**Yalnızca `/copy`, `/export clipboard` ve `/voice` için gerekli.** Temel Codex kullanımı ve `/rc` için Termux:API gerekmez.
+**Yalnızca `/copy` ve `/export clipboard` için gerekli.** Temel Codex kullanımı ve `/rc` için Termux:API gerekmez.
 
-Pano ve dikte için iki bileşen gerekir. **İkisi de yüklüyse tekrar kurmana gerek yok.**
+Pano için iki bileşen gerekir. **İkisi de yüklüyse tekrar kurmana gerek yok.**
 
 1. Telefona [Termux:API Android uygulamasını](https://github.com/termux/termux-api) Termux ile aynı dağıtım kaynağından kur. Örneğin Termux’u F-Droid’den indirdiysen [Termux:API’yi de F-Droid’den](https://f-droid.org/packages/com.termux.api/) indir.
 2. Termux içinde `pkg install termux-api` çalıştır. Bu paket komut satırı araçlarını kurar. Android uygulaması ayrıca yüklenir.
@@ -73,10 +72,10 @@ Kurulumu kontrol etmek için Termux’ta şu komutları çalıştır.
 
 ```sh
 /system/bin/pm path com.termux.api
-command -v termux-clipboard-set termux-speech-to-text
+command -v termux-clipboard-set
 ```
 
-İlk komutun bir APK yolu, ikincisinin iki komut yolu göstermesi beklenir. Android paket görünürlüğünü kısıtlıyorsa uygulamayı Ayarlar → Uygulamalar bölümünden de kontrol et. Bu kontroller mikrofon iznini sınamaz. Dikte için mikrofon izni ver. Sesin nasıl işlendiği seçtiğin Android konuşma tanıma hizmetine bağlıdır.
+İlk komutun bir APK yolu, ikincisinin `termux-clipboard-set` yolunu göstermesi beklenir. Android paket görünürlüğünü kısıtlıyorsa uygulamayı Ayarlar → Uygulamalar bölümünden de kontrol et.
 
 <details>
 <summary><b>Panoya ne kopyalanır?</b></summary>
@@ -165,7 +164,7 @@ Eski bir kabuk işlevi veya takma ad görünüyorsa onu kaldırıp yeni bir term
 <details>
 <summary><b>Android’de hangi özellikler çalışıyor?</b></summary>
 
-0.174.0 sürümünde `/daemon`, `/config`, `/model`, `/permissions`, `/theme`, `/usage` ve `/worktree` menülerinin açıldığı doğrulandı. Bunlar yerleşik Codex komutlarıdır. `/ide` etkin bir VS Code veya Cursor eklentisine ihtiyaç duyar. Masaüstüne geçiş sağlayan `/app` Android’de yoktur. `/voice` tek seferlik dikte sunar. Canlı sesli görüşme ve yanıtın bir bölümünü seçerek kopyalama desteklenmez.
+0.174.0 sürümünde `/daemon`, `/config`, `/model`, `/permissions`, `/theme`, `/usage` ve `/worktree` menülerinin açıldığı doğrulandı. Bunlar yerleşik Codex komutlarıdır. `/ide` etkin bir VS Code veya Cursor eklentisine ihtiyaç duyar. Masaüstüne geçiş sağlayan `/app` Android’de yoktur. Pano kısayolları son yanıtı veya konuşmanın tamamını kopyalar.
 
 </details>
 

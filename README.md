@@ -11,7 +11,7 @@
 
 <p align="center">
   <b>Run Codex CLI on your Android phone.</b><br/>
-  Dictate a prompt, edit it in Termux, then copy the reply into any Android app.
+  Work on a project in Termux, connect from another device, and copy replies to the Android clipboard.
 </p>
 
 <p align="center"><a href="#install">Install</a> · <a href="#first">First session</a> · <a href="#commands">Commands</a> · <a href="#api">Termux:API</a> · <a href="#updates">Updates</a> · <a href="#help">Help</a></p>
@@ -30,7 +30,7 @@ bash install.sh
 codex
 ```
 
-The [installer](install.sh) changes the executable path. Keep the cloned directory for updates and removal. **Remote Control works without Termux:API.** For clipboard access and dictation, [install both API components](#api).
+The [installer](install.sh) changes the executable path. Keep the cloned directory for updates and removal. **Remote Control works without Termux:API.** For clipboard access, [install both API components](#api).
 
 <a id="first"></a>
 
@@ -38,9 +38,9 @@ The [installer](install.sh) changes the executable path. Keep the cloned directo
 
 Sign in if prompted. Try this in a project you know.
 
-1. Type `/voice` and say “Which file should I open first to understand this project?”
-2. Read the draft. Change anything you like, then press Enter.
-3. When the reply is complete, type `/copy`. Paste the answer into your notes.
+1. Run `/status` to check your session settings.
+2. Type “Which file should I open first to understand this project?” and press Enter.
+3. If you have [Termux:API](#api), run `/copy` after the reply finishes and paste it into your notes.
 
 **Want to connect a second device?** Type `/rc`, select **Enable**, then **Add device**. Keep the pairing code private. Select **Disable** to turn access off. Android may disconnect you if it stops the background process.
 
@@ -55,7 +55,6 @@ Type a command on an empty chat line and press Enter. The added shortcuts do not
 | `/rc` | Opens the built-in Remote Control menu | No |
 | `/copy` | Copies the last assistant reply as Markdown | Yes |
 | `/export clipboard` | Copies the whole conversation, including your messages and command output | Yes |
-| `/voice` | Dictates a draft using Android speech recognition. Review it before sending. | Yes |
 | `/termux` | Shows a shortcut reminder at the top of the terminal | No |
 
 Shortcuts work in interactive sessions started with `codex`, `codex resume`, `codex fork` or `codex --no-alt-screen`. Run `CODEX_TERMUX_KEYS=0 codex` to use only built-in commands.
@@ -64,17 +63,16 @@ Shortcuts work in interactive sessions started with `codex`, `codex resume`, `co
 
 ## Termux:API
 
-Skip this section if you already have both components.
+Only `/copy` and `/export clipboard` require Termux:API. Skip this section if you already have both components.
 
 1. Install the [Termux:API Android app](https://github.com/termux/termux-api) from the same source as Termux. For example, if you installed Termux from F-Droid, use [Termux:API from F-Droid](https://f-droid.org/packages/com.termux.api/).
 2. Run `pkg install termux-api` in Termux to install the command-line tools.
-3. Allow microphone access for dictation. Your Android speech recognition provider determines how audio is processed.
 
-Check the app and both commands with the following lines. Expect one APK path and two command paths. If Android restricts package visibility, check Settings → Apps. These checks do not test microphone access.
+The commands below should print an APK path and the path to `termux-clipboard-set`. If Android restricts package visibility, check Settings → Apps.
 
 ```sh
 /system/bin/pm path com.termux.api
-command -v termux-clipboard-set termux-speech-to-text
+command -v termux-clipboard-set
 ```
 
 <details>
@@ -160,7 +158,7 @@ Remove stale aliases or shell functions and reopen Termux. If the server is stop
 <details>
 <summary><b>What works on Android?</b></summary>
 
-The built-in `/daemon`, `/config`, `/model`, `/permissions`, `/theme`, `/usage` and `/worktree` menus opened in testing. `/ide` requires an active VS Code or Cursor extension. Desktop handoff via `/app` is unavailable on Android. Dictation is single-shot. Live voice conversations and partial reply selection are unsupported.
+The built-in `/daemon`, `/config`, `/model`, `/permissions`, `/theme`, `/usage` and `/worktree` menus opened in testing. `/ide` requires an active VS Code or Cursor extension. Desktop handoff via `/app` is unavailable on Android. Clipboard shortcuts copy complete replies or transcripts.
 
 </details>
 

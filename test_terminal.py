@@ -12,11 +12,12 @@ class Shortcuts(unittest.TestCase):
 
     @patch("terminal.notice")
     @patch("terminal.write")
-    @patch("terminal.api", return_value=b"Hi\r\nthere\x1b[201~")
-    def test_voice_does_not_submit(self, api, write, notice):
-        terminal.shortcut(5, b"/voice")
-        data = write.call_args.args[1]
-        self.assertEqual(data, b"\x1b[200~Hi there [201~\x1b[201~")
+    @patch("terminal.api")
+    def test_shortcut_list(self, api, write, notice):
+        self.assertEqual(terminal.COMMANDS, (b"/copy", b"/export clipboard", b"/termux"))
+        terminal.shortcut(5, b"/termux")
+        notice.assert_called_once_with("/copy | /export clipboard | /rc")
+        api.assert_not_called()
 
     @patch("terminal.notice")
     @patch("terminal.api")
